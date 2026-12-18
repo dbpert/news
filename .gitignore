@@ -54,3 +54,5 @@ Homestead.yaml
 /*.jpeg
 /*.JPG
 /*.JPEG
+
+deploy.sh

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\AdCreative;
 use App\Models\Category;
 use App\Models\NewsletterSubscriber;
@@ -9,29 +10,38 @@ use App\Models\RssFeed;
 use App\Models\User;
 use App\Support\AdSlots;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
+/**
+ * Production-safe seeder: no factories / faker (works with composer --no-dev).
+ */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->admin()->create([
+        // Plain passwords — User model casts `password` => hashed.
+        User::query()->create([
             'name' => 'Admin',
             'email' => 'admin@worldframe.news',
-            'password' => Hash::make('password'),
+            'password' => 'password',
+            'role' => UserRole::Admin,
+            'email_verified_at' => now(),
         ]);
 
-        User::factory()->editor()->create([
+        User::query()->create([
             'name' => 'Editor',
             'email' => 'editor@worldframe.news',
-            'password' => Hash::make('password'),
+            'password' => 'password',
+            'role' => UserRole::Editor,
+            'email_verified_at' => now(),
         ]);
 
-        User::factory()->editor()->create([
+        User::query()->create([
             'name' => 'Wire Desk',
             'email' => 'wire@worldframe.news',
-            'password' => Hash::make(Str::random(32)),
+            'password' => Str::random(32),
+            'role' => UserRole::Editor,
+            'email_verified_at' => now(),
         ]);
 
         $nav_categories = [
@@ -93,8 +103,11 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($ad_slots as $slot_key => $label) {
-            AdCreative::factory()->forSlot($slot_key)->create([
+            AdCreative::query()->create([
                 'name' => $label,
+                'slot_key' => $slot_key,
+                'image_path' => null,
+                'html_payload' => $this->adPlaceholderHtml($slot_key, $label),
                 'click_url' => 'https://example.com/worldframe/'.$slot_key,
                 'is_active' => true,
                 'starts_at' => now()->subDay(),
@@ -103,8 +116,25 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        NewsletterSubscriber::factory()->count(5)->confirmed()->create([
-            'source' => 'site',
-        ]);
+        foreach (range(1, 5) as $index) {
+            NewsletterSubscriber::query()->create([
+                'email' => "subscriber{$index}@example.com",
+                'source' => 'site',
+                'confirmed_at' => now()->subDays($index),
+                'unsubscribed_at' => null,
+            ]);
+        }
+    }
+
+    private function adPlaceholderHtml(string $slot_key, string $label): string
+    {
+        return sprintf(
+            '<div class="wf-ad wf-ad--%s" data-slot="%s" style="border:1px dashed #94a3b8;padding:1rem;text-align:center;background:#f8fafc;color:#334155;font-family:system-ui,sans-serif;font-size:14px;">'
+            .'<strong>Advertisement</strong><br><span>%s</span>'
+            .'</div>',
+            e($slot_key),
+            e($slot_key),
+            e($label)
+        );
     }
 }

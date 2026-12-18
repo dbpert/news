@@ -152,3 +152,61 @@ Prefer §3.1 — one entry, overlaps guarded by `withoutOverlapping()`.
 ## 5. SQLite → MySQL note
 
 Local SQLite and production MySQL are fine in parallel. Do not copy the SQLite file; run migrations on MySQL and re-seed or import content deliberately.
+
+## 6. Troubleshooting
+
+### `No application encryption key has been specified`
+
+`.env` has empty `APP_KEY=` (or config was cached before the key existed). On the server:
+
+```bash
+cd /var/www/ex_worldframe_news/data/www/worldframe.news
+grep '^APP_KEY=' .env
+php artisan key:generate --force
+php artisan config:cache
+```
+
+`deploy.sh` step 6 also generates a key if missing, then caches config. Never commit `.env` or reuse a local `APP_KEY` on production unless you intentionally share encrypted data.
+
+### `Call to undefined function Database\Factories\fake()`
+
+Production uses `composer install --no-dev` (no faker). Use the production-safe `DatabaseSeeder` (no factories), pull latest, then:
+
+```bash
+php artisan db:seed --force
+```
+
+If a previous seed partially failed, wipe and reseed only on a fresh DB: `php artisan migrate:fresh --seed --force`.
+
+### Ad / hero images 404 (`/storage/ads/...`)
+
+Uploads live in `storage/app/public/`; Apache/Nginx must serve them as **static files** via `public/storage` → that folder.
+
+If `curl -I https://worldframe.news/storage/ads/….jpg` returns **404 with `X-Powered-By: PHP`**, the request was rewritten to `index.php` — Apache did **not** follow the symlink (common on ISPmanager when the link is owned by `root` and `Options SymLinksIfOwnerMatch` is on).
+
+```bash
+cd /var/www/ex_worldframe_news/data/www/worldframe.news
+
+# 1) Site file owner (panel user — NOT root)
+ls -la public/index.php
+SITE_USER=$(stat -c '%U' public/index.php)
+SITE_GROUP=$(stat -c '%G' public/index.php)
+
+# 2) Recreate link as that owner (use panel PHP if needed)
+rm -f public/storage
+/opt/php85/bin/php artisan storage:link
+chown -h "${SITE_USER}:${SITE_GROUP}" public/storage
+chown -R "${SITE_USER}:${SITE_GROUP}" storage/app/public
+chmod -R ug+rwX storage/app/public
+
+# 3) Confirm the web user can read through the link
+sudo -u "${SITE_USER}" test -r public/storage/ads/gOtfVX1JK4f74EexK5EVUCijK6MzzLnW7RLqKjCx.jpg && echo READ_OK
+namei -l public/storage/ads/gOtfVX1JK4f74EexK5EVUCijK6MzzLnW7RLqKjCx.jpg
+
+# 4) Retest (expect image/jpeg, NOT x-powered-by PHP)
+curl -sI "https://worldframe.news/storage/ads/gOtfVX1JK4f74EexK5EVUCijK6MzzLnW7RLqKjCx.jpg" | head -10
+```
+
+If it still 404s via PHP: in the site vhost / `Directory` for `public`, enable `Options FollowSymLinks` (or turn off `SymLinksIfOwnerMatch`), then reload Apache.
+
+`deploy.sh` step 7 recreates `storage:link` — after deploy as root, re-run the `chown -h` lines above.

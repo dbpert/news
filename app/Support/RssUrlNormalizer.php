@@ -4,6 +4,10 @@ namespace App\Support;
 
 class RssUrlNormalizer
 {
+    /**
+     * Dedupe-friendly article/link normalization (strips tracking, sorts query).
+     * Do not use for CDN image URLs that carry HMAC signatures in the query string.
+     */
     public static function normalize(?string $url, bool $lowercase_path = true): ?string
     {
         if ($url === null || trim($url) === '') {
@@ -44,5 +48,46 @@ class RssUrlNormalizer
         }
 
         return $normalized;
+    }
+
+    /**
+     * Image/CDN URLs: keep the original query string intact (signed params).
+     */
+    public static function normalizeMedia(?string $url): ?string
+    {
+        if ($url === null || trim($url) === '') {
+            return null;
+        }
+
+        $url = html_entity_decode(trim($url), ENT_QUOTES | ENT_HTML5);
+        $url = self::rewriteHotlinkHostileCdn($url);
+
+        $parts = parse_url($url);
+        if ($parts === false || empty($parts['host'])) {
+            return null;
+        }
+
+        $scheme = strtolower($parts['scheme'] ?? 'https');
+        $host = strtolower($parts['host']);
+        $path = $parts['path'] ?? '/';
+
+        $normalized = $scheme.'://'.$host.$path;
+        if (! empty($parts['query'])) {
+            $normalized .= '?'.$parts['query'];
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Guardian RSS uses signed i.guim thumbs that 401 off-site; media.guim masters are public.
+     */
+    public static function rewriteHotlinkHostileCdn(string $url): string
+    {
+        if (preg_match('~^https?://i\.guim\.co\.uk/img/media/([^?\#]+)~i', $url, $matches)) {
+            return 'https://media.guim.co.uk/'.$matches[1];
+        }
+
+        return $url;
     }
 }

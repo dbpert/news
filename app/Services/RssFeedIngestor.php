@@ -360,12 +360,14 @@ class RssFeedIngestor
             return null;
         }
 
+        $image = html_entity_decode(trim($image), ENT_QUOTES | ENT_HTML5);
+
         // Prefer a larger BBC CDN variant when the feed only ships a 240px thumb.
         // Use ${1} so "976" is not parsed as part of the backreference number.
         $image = preg_replace('#(/ace/standard/)240/#', '${1}976/', $image) ?? $image;
         $image = preg_replace('#(/news/)240/#', '${1}976/', $image) ?? $image;
 
-        return RssUrlNormalizer::normalize($image, lowercase_path: false);
+        return RssUrlNormalizer::normalizeMedia($image);
     }
 
     private function parseDate(string $value): Carbon

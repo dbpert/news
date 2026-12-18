@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ArticleOrigin;
 use App\Enums\ArticleStatus;
+use App\Support\RssUrlNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -137,11 +138,11 @@ class Article extends Model
     public function getHeroImageUrlAttribute(): ?string
     {
         if (! empty($this->attributes['hero_image_url'])) {
-            return $this->attributes['hero_image_url'];
+            return RssUrlNormalizer::rewriteHotlinkHostileCdn($this->attributes['hero_image_url']);
         }
 
         return $this->hero_image_path
-            ? Storage::disk('public')->url($this->hero_image_path)
+            ? '/storage/'.$this->hero_image_path
             : null;
     }
 

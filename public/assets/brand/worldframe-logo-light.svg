@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" fill="none" role="img" aria-label="Worldframe — Global news. Real perspective.">
+  <title>Worldframe</title>
+  <g transform="translate(8,16)">
+    <path fill="#0B1220" d="M2 4h18.5L33.2 54.5 43.5 10h14.2l10.2 44.5L80.5 4H98L75.2 74H57.5L49.2 36 40.8 74H23.2Z"/>
+    <path fill="#F15A24" d="M78.5 0H103V26L99 29.8H94.5V8.2H72.2Z"/>
+  </g>
+  <line x1="124" y1="24" x2="124" y2="96" stroke="#C5CDD8" stroke-width="1.5" stroke-linecap="round"/>
+  <g font-family="Source Sans 3, Segoe UI, system-ui, sans-serif" font-weight="700" transform="translate(142,0) scale(1.25,1)">
+    <text x="0" y="58" font-size="56" letter-spacing="0.75">
+      <tspan fill="#0B1220">World</tspan><tspan fill="#F15A24">frame</tspan>
+    </text>
+    <text x="0" y="90" fill="#64748B" font-size="14.5" font-weight="600" letter-spacing="5.1">GLOBAL NEWS. REAL PERSPECTIVE.</text>
+  </g>
+</svg>

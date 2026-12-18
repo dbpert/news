@@ -1,0 +1,56 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+/.cursor
+/.claude
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+auth.json
+
+# PHP / Composer
+/vendor
+.phpactor.json
+.phpunit.result.cache
+/.phpunit.cache
+
+# Node / frontend build
+/node_modules
+/public/build
+/public/hot
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Laravel runtime
+/bootstrap/ssr
+/public/storage
+/storage/*.key
+/storage/pail
+/storage/logs/*
+!/storage/logs/.gitignore
+/database/*.sqlite
+/database/*.sqlite-*
+
+# Homestead (legacy)
+Homestead.json
+Homestead.yaml
+
+# Loose media dropped in repo root (upload via admin / storage instead)
+/*.webp
+/*.avif
+/*.gif
+/*.mp4
+/*.webm
+/*.png
+/*.jpg
+/*.jpeg
+/*.JPG
+/*.JPEG

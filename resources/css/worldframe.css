@@ -1,0 +1,213 @@
+@import url('https://fonts.bunny.net/css?family=source-sans-3:400,500,600,700|source-serif-4:400,600,700');
+
+.wf-public {
+    --wf-ground: #eef1f4;
+    --wf-ink: #0b1220;
+    --wf-accent: #f15a24;
+    --wf-accent-muted: #c2410c;
+    --wf-meta: #64748b;
+    --wf-border: #c5cdd8;
+    --wf-border-subtle: #d8dee6;
+    --wf-surface: #ffffff;
+
+    background-color: var(--wf-ground);
+    color: var(--wf-ink);
+    font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+.wf-public a.wf-link {
+    color: var(--wf-accent);
+    text-decoration: none;
+}
+
+.wf-public a.wf-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.wf-public .wf-wordmark {
+    font-family: 'Source Serif 4', ui-serif, Georgia, serif;
+    font-weight: 700;
+    font-size: 1.625rem;
+    letter-spacing: -0.02em;
+    color: var(--wf-ink);
+    text-decoration: none;
+}
+
+.wf-public .wf-wordmark:hover {
+    color: var(--wf-accent);
+}
+
+.wf-public .wf-headline {
+    font-family: 'Source Serif 4', ui-serif, Georgia, serif;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--wf-ink);
+}
+
+.wf-public .wf-meta {
+    color: var(--wf-meta);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.wf-public .wf-hairline {
+    border-color: var(--wf-border-subtle);
+}
+
+.wf-public .wf-breaking {
+    color: var(--wf-accent);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.wf-public .wf-prose {
+    font-family: 'Source Serif 4', ui-serif, Georgia, serif;
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--wf-ink);
+}
+
+.wf-public .wf-prose p {
+    margin-bottom: 1.25em;
+}
+
+.wf-public .wf-prose h2 {
+    font-family: 'Source Sans 3', ui-sans-serif, sans-serif;
+    font-size: 1.375rem;
+    font-weight: 600;
+    margin-top: 2em;
+    margin-bottom: 0.75em;
+}
+
+.wf-public .wf-prose h3 {
+    font-family: 'Source Sans 3', ui-sans-serif, sans-serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+}
+
+.wf-public .wf-prose a {
+    color: var(--wf-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.wf-public .wf-prose blockquote {
+    border-left: 3px solid var(--wf-border);
+    margin: 1.5em 0;
+    padding-left: 1rem;
+    color: var(--wf-meta);
+    font-style: italic;
+}
+
+.wf-public .wf-prose ul,
+.wf-public .wf-prose ol {
+    margin-bottom: 1.25em;
+    padding-left: 1.5em;
+}
+
+.wf-public .wf-prose li {
+    margin-bottom: 0.35em;
+}
+
+.wf-public .wf-skip-link {
+    position: absolute;
+    left: -9999px;
+    z-index: 999;
+    padding: 0.5rem 1rem;
+    background: var(--wf-ink);
+    color: var(--wf-ground);
+}
+
+.wf-public .wf-skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+}
+
+.wf-public .wf-ad-label {
+    color: var(--wf-meta);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.wf-public .wf-mobile-sticky-ad {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--wf-surface);
+    border-top: 1px solid var(--wf-border-subtle);
+    padding: 0.5rem;
+    box-shadow: 0 -4px 12px rgb(11 18 32 / 8%);
+}
+
+@media (min-width: 768px) {
+    .wf-public .wf-mobile-sticky-ad {
+        display: none;
+    }
+}
+
+/* Auth screens — same tokens as public, form chrome aligned to news UI */
+.wf-auth label {
+    color: var(--wf-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.wf-auth input:not([type='checkbox']):not([type='radio']),
+.wf-auth textarea,
+.wf-auth select {
+    border-color: var(--wf-border);
+    background-color: #f8fafc;
+    color: var(--wf-ink);
+    border-radius: 0.25rem;
+    box-shadow: none;
+}
+
+.wf-auth input:not([type='checkbox']):not([type='radio']):focus-visible,
+.wf-auth textarea:focus-visible,
+.wf-auth select:focus-visible {
+    --tw-ring-color: color-mix(in srgb, var(--wf-accent) 45%, transparent);
+    border-color: var(--wf-accent);
+    outline: none;
+}
+
+.wf-auth input[type='checkbox'] {
+    border-color: var(--wf-border);
+    border-radius: 0.15rem;
+}
+
+.wf-auth input[type='checkbox']:checked {
+    background-color: var(--wf-accent);
+    border-color: var(--wf-accent);
+}
+
+.wf-auth button[type='submit'] {
+    background-color: #334155;
+    color: #f8fafc;
+    border-radius: 0.25rem;
+    font-weight: 600;
+}
+
+.wf-auth button[type='submit']:hover:not(:disabled) {
+    background-color: var(--wf-accent);
+}
+
+.wf-auth a:not(.wf-link) {
+    color: var(--wf-accent);
+    text-underline-offset: 2px;
+}
+
+.wf-auth a:not(.wf-link):hover {
+    text-decoration: underline;
+}

@@ -55,7 +55,7 @@ Ensure `storage/`, `bootstrap/cache/`, `lynceus-gate/`, and `public/assets/js/` 
 
 One campaign per article. Unpack that zip into `lynceus-gate/{slug}/` (sibling of `public/`, not inside it). Keep `render_white.php` in the `lynceus-gate/` root. Admin → Edit article can upload the zip and unpack it under that article slug.
 
-Campaign: Front Controller, target **Redirect** (302 as today), white `/article/{slug}` or the full same-site article URL, white render **include**.
+Campaign: Front Controller, target **Redirect** (302 as today), white `/article/{slug}` or a full article URL (stored as path), white render **include**.
 
 ```bash
 php artisan news:lynceus-publish-assets

@@ -26,19 +26,22 @@ $query = parse_url($local, PHP_URL_QUERY);
 $_SERVER['QUERY_STRING'] = is_string($query) ? $query : '';
 
 $laravel_public = (string) ($_SERVER['LYNCEUS_LARAVEL_PUBLIC'] ?? dirname(__DIR__).'/public');
+$laravel_root = (string) ($_SERVER['LYNCEUS_LARAVEL_ROOT'] ?? dirname(__DIR__));
 $_SERVER['DOCUMENT_ROOT'] = $laravel_public;
 $_SERVER['SCRIPT_FILENAME'] = $laravel_public.'/index.php';
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
 
-if (function_exists('app') && app()->bound(Kernel::class) && app()->hasBeenBootstrapped()) {
-    $kernel = app(Kernel::class);
-    $request = Request::capture();
-    $response = $kernel->handle($request);
-    $response->send();
-    $kernel->terminate($request, $response);
-    exit;
+if (! function_exists('app')) {
+    require $laravel_root.'/vendor/autoload.php';
+    $app = require $laravel_root.'/bootstrap/app.php';
 }
 
-require $laravel_public.'/index.php';
+LynceusGate::bootLaravelForWhiteRender();
+
+$kernel = app(Kernel::class);
+$request = Request::capture();
+$response = $kernel->handle($request);
+$response->send();
+$kernel->terminate($request, $response);
 exit;

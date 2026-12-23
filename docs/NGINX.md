@@ -44,7 +44,7 @@ worldframe.news/
 - White: `/article/{slug}` или `https://worldframe.news/article/{slug}`
 - White render: **include**
 
-На ЛК удобнее путь. Полный URL принимается, если host есть в `WHITE_CONTENT_ALLOWED_HOSTS`.
+На ЛК удобнее путь. Полный URL тоже можно: сохраняется только path, gate открывает его на своём host.
 
 ## Nginx сам отдаёт сайт (root + php-fpm)
 

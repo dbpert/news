@@ -176,6 +176,36 @@ final class LynceusGate
         return null;
     }
 
+    public static function bootLaravelForWhiteRender(): void
+    {
+        $app = app();
+        if ($app->bound('view')) {
+            return;
+        }
+
+        $bootstrappers = [
+            \Illuminate\Foundation\Bootstrap\HandleExceptions::class,
+            \Illuminate\Foundation\Bootstrap\RegisterFacades::class,
+            \Illuminate\Foundation\Bootstrap\RegisterProviders::class,
+            \Illuminate\Foundation\Bootstrap\BootProviders::class,
+        ];
+
+        if (! $app->hasBeenBootstrapped()) {
+            array_unshift(
+                $bootstrappers,
+                \Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables::class,
+                \Illuminate\Foundation\Bootstrap\LoadConfiguration::class,
+            );
+        } elseif (! $app->bound('config')) {
+            array_unshift(
+                $bootstrappers,
+                \Illuminate\Foundation\Bootstrap\LoadConfiguration::class,
+            );
+        }
+
+        $app->bootstrapWith($bootstrappers);
+    }
+
     public static function localWhitePath(string $target): ?string
     {
         $target = trim($target);
@@ -188,12 +218,6 @@ final class LynceusGate
         if (preg_match('#^https?://#i', $target) === 1) {
             $parts = parse_url($target);
             if (! is_array($parts) || empty($parts['host'])) {
-                return null;
-            }
-            $host = strtolower((string) $parts['host']);
-            $current = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '')));
-            $current = preg_replace('/:\d+$/', '', $current) ?? $current;
-            if ($current !== '' && $host !== $current) {
                 return null;
             }
             $path = (string) ($parts['path'] ?? '/');

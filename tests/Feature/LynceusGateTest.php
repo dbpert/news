@@ -44,12 +44,19 @@ class LynceusGateTest extends TestCase
 
     public function test_white_path_normalizer_accepts_public_article_only(): void
     {
-        $_SERVER['HTTP_HOST'] = 'worldframe.news';
         $this->assertSame('/article/open-story', LynceusGate::localWhitePath('/article/open-story'));
         $this->assertSame('/article/open-story', LynceusGate::localWhitePath('https://worldframe.news/article/open-story'));
-        $this->assertNull(LynceusGate::localWhitePath('https://evil.example/article/open-story'));
+        $this->assertSame('/article/open-story', LynceusGate::localWhitePath('https://evil.example/article/open-story'));
         $this->assertNull(LynceusGate::localWhitePath('/articles/open-story'));
         $this->assertTrue(LynceusGate::isSafeSlug('open-story'));
         $this->assertFalse(LynceusGate::isSafeSlug('../etc'));
+    }
+
+    public function test_white_render_bootstrap_keeps_laravel_facades_available(): void
+    {
+        LynceusGate::bootLaravelForWhiteRender();
+
+        $this->assertTrue(app()->bound('view'));
+        $this->assertNotSame('', (string) config('app.name'));
     }
 }

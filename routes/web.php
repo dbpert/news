@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/section/{slug}', [CategoryController::class, 'show'])->name('sections.show');
 Route::get('/article/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+Route::get('/article/{slug}/index.html', [ArticleController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('articles.show.html');
 Route::match(['get', 'head', 'post'], '/articles/{slug}', [ArticleController::class, 'show'])
     ->middleware('lynceus')
     ->name('articles.gated');

@@ -11,6 +11,14 @@ class ArticleController extends Controller
 {
     public function show(string $slug): Response
     {
+        if (! empty($_SERVER['LYNCEUS_WHITE_RENDER'])) {
+            $white_path = (string) ($_SERVER['LYNCEUS_WHITE_TARGET'] ?? '');
+            $white_slug = trim((string) (parse_url($white_path, PHP_URL_PATH) ?: ''), '/');
+            if (str_starts_with($white_slug, 'article/')) {
+                $slug = substr($white_slug, strlen('article/'));
+            }
+        }
+
         $article = Article::query()
             ->with(['category:id,name,slug', 'author:id,name', 'media'])
             ->where('slug', $slug)

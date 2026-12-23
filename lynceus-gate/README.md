@@ -22,7 +22,7 @@ Keep `storage/verdicts/` on re-upload. Shared renderer: `lynceus-gate/render_whi
 
 Nginx and host checks: `docs/NGINX.md`.
 
-Hard/include renders the campaign white path in the same request. The address bar stays `/articles/{slug}`. The gate boots Laravel only for env/config; `render_white.php` finishes the remaining bootstrap before it renders the article.
+Hard/include renders the campaign white path in the same request. The address bar stays `/articles/{slug}`. The gate boots Laravel only for env/config; `render_white.php` finishes the remaining bootstrap before it renders the article. `REQUEST_URI` stays on `/articles/{slug}` so Inertia does not navigate to `/article/{slug}`.
 
 ## Assets
 

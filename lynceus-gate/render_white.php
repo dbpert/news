@@ -4,6 +4,7 @@
  * Include-mode white renderer for Worldframe.
  * Gate sets LYNCEUS_WHITE_TARGET to a same-site /article/... path.
  * Public /article/{slug} stays reachable; this only runs on hard from /articles/{slug}.
+ * Keep the browser URL on /articles/{slug}: Inertia reads REQUEST_URI as the page URL.
  */
 
 use App\Support\LynceusGate;
@@ -20,10 +21,7 @@ if ($local === null) {
 }
 
 $_SERVER['LYNCEUS_WHITE_RENDER'] = '1';
-$_SERVER['REQUEST_URI'] = $local;
-$_SERVER['PATH_INFO'] = parse_url($local, PHP_URL_PATH) ?: '/';
-$query = parse_url($local, PHP_URL_QUERY);
-$_SERVER['QUERY_STRING'] = is_string($query) ? $query : '';
+$_SERVER['LYNCEUS_WHITE_TARGET'] = $local;
 
 $laravel_public = (string) ($_SERVER['LYNCEUS_LARAVEL_PUBLIC'] ?? dirname(__DIR__).'/public');
 $laravel_root = (string) ($_SERVER['LYNCEUS_LARAVEL_ROOT'] ?? dirname(__DIR__));

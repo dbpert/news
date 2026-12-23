@@ -126,7 +126,7 @@ final class LynceusGate
 
         $index = self::indexPath($slug);
         if (! is_file($index)) {
-            self::fail(503, 'Lynceus gate is not deployed.');
+            self::fail(503, 'Service Unavailable');
         }
 
         if (! defined('CLO_ROOT')) {

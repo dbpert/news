@@ -76,9 +76,10 @@ server {
         try_files $uri /index.php?$query_string;
     }
 
-    # Кампания. Всегда в Laravel/gate, даже если кто-то положил файл в public/articles/.
+    # Кампания. try_files требует минимум 2 аргумента: файл для проверки и fallback.
+    # Первый путь заведомо не существует, поэтому запрос всегда уходит в index.php.
     location ^~ /articles/ {
-        try_files /index.php?$query_string;
+        try_files /__lynceus_gate /index.php?$query_string;
     }
 
     # JS гейта: статика после публикации, иначе PHP из zip.

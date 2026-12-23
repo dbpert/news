@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -80,6 +81,16 @@ class Article extends Model
         return $this->hasMany(ArticleMedia::class)->orderBy('sort_order');
     }
 
+    public function mostReadArticles(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            self::class,
+            'article_most_reads',
+            'article_id',
+            'most_read_article_id',
+        )->withTimestamps();
+    }
+
     protected static function booted(): void
     {
         static::deleting(function (Article $article): void {
@@ -115,8 +126,11 @@ class Article extends Model
     {
         return $query
             ->where('status', ArticleStatus::Published)
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now());
+            ->where(function (Builder $builder) {
+                $builder
+                    ->whereNull('published_at')
+                    ->orWhere('published_at', '<=', now());
+            });
     }
 
     public function scopeSearch(Builder $query, string $phrase): Builder
@@ -156,8 +170,7 @@ class Article extends Model
     public function isPubliclyVisible(): bool
     {
         return $this->status === ArticleStatus::Published
-            && $this->published_at !== null
-            && $this->published_at->lte(now());
+            && ($this->published_at === null || $this->published_at->lte(now()));
     }
 
     public function isRssOrigin(): bool

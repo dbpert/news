@@ -1,3 +1,4 @@
+import MostReadPicker, { type MostReadArticleOption } from '@/components/admin/most-read-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -5,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AdminLayout from '@/layouts/admin-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useState } from 'react';
 
 interface CategoryOption {
     id: number;
@@ -28,11 +29,19 @@ interface ArticleFormModel {
     seo_description: string | null;
     hero_image_url?: string | null;
     hero_video_url?: string | null;
+    most_read_articles?: MostReadArticleOption[];
+}
+
+interface LynceusGateStatus {
+    slug: string;
+    safe_slug: boolean;
+    deployed: boolean;
 }
 
 interface ArticleFormProps {
     article: ArticleFormModel | null;
     categories: CategoryOption[];
+    lynceus_gate?: LynceusGateStatus | null;
 }
 
 const statusOptions = [
@@ -52,7 +61,7 @@ function toDatetimeLocalValue(iso: string | null): string {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export default function ArticleForm({ article, categories }: ArticleFormProps) {
+export default function ArticleForm({ article, categories, lynceus_gate = null }: ArticleFormProps) {
     const isEditing = article !== null;
 
     const { data, setData, post, processing, errors } = useForm({
@@ -63,6 +72,7 @@ export default function ArticleForm({ article, categories }: ArticleFormProps) {
         category_id: article?.category_id ? String(article.category_id) : categories[0] ? String(categories[0].id) : '',
         status: article?.status ?? 'draft',
         published_at: toDatetimeLocalValue(article?.published_at ?? null),
+        published_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         is_featured: article?.is_featured ?? false,
         is_breaking: article?.is_breaking ?? false,
         hero_image: null as File | null,
@@ -72,7 +82,12 @@ export default function ArticleForm({ article, categories }: ArticleFormProps) {
         seo_description: article?.seo_description ?? '',
         remove_hero_image: false,
         remove_hero_video: false,
+        most_read_ids: (article?.most_read_articles ?? []).map((item) => item.id),
         _method: isEditing ? 'put' : undefined,
+    });
+    const [most_read_articles, setMostReadArticles] = useState<MostReadArticleOption[]>(article?.most_read_articles ?? []);
+    const gateForm = useForm({
+        gate_zip: null as File | null,
     });
 
     const submit: FormEventHandler = (e) => {
@@ -153,7 +168,18 @@ export default function ArticleForm({ article, categories }: ArticleFormProps) {
                         <select
                             id="status"
                             value={data.status}
-                            onChange={(e) => setData('status', e.target.value)}
+                            onChange={(e) => {
+                                const status = e.target.value;
+                                if (status === 'published' && !data.published_at) {
+                                    setData({
+                                        ...data,
+                                        status,
+                                        published_at: toDatetimeLocalValue(new Date().toISOString()),
+                                    });
+                                    return;
+                                }
+                                setData('status', status);
+                            }}
                             className="h-9 w-full rounded-md border border-neutral-300 bg-white px-2 text-sm"
                         >
                             {statusOptions.map((opt) => (
@@ -173,6 +199,9 @@ export default function ArticleForm({ article, categories }: ArticleFormProps) {
                             value={data.published_at}
                             onChange={(e) => setData('published_at', e.target.value)}
                         />
+                        <p className="text-xs text-neutral-500">
+                            Empty + Published uses the current time. A future date with Published is shown now; use Scheduled to hold it.
+                        </p>
                         <InputError message={errors.published_at} />
                     </div>
 
@@ -269,12 +298,64 @@ export default function ArticleForm({ article, categories }: ArticleFormProps) {
                     </div>
                 </fieldset>
 
+                {isEditing ? (
+                    <MostReadPicker
+                        articleId={article.id}
+                        selected={most_read_articles}
+                        error={errors.most_read_ids}
+                        onChange={(articles) => {
+                            setMostReadArticles(articles);
+                            setData(
+                                'most_read_ids',
+                                articles.map((item) => item.id),
+                            );
+                        }}
+                    />
+                ) : null}
+
                 <div className="flex items-center gap-2 border-t border-neutral-200 pt-3">
                     <Button type="submit" disabled={processing}>
                         {isEditing ? 'Save changes' : 'Create article'}
                     </Button>
                 </div>
             </form>
+
+            {isEditing && lynceus_gate ? (
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        gateForm.post(`/admin/articles/${article.id}/lynceus-gate`, { forceFormData: true });
+                    }}
+                    className="mt-4 space-y-3 rounded border border-neutral-300 bg-white p-4"
+                >
+                    <h2 className="text-sm font-medium">Lynceus campaign zip</h2>
+                    <p className="text-xs text-neutral-500">
+                        Unpacks into <code>lynceus-gate/{lynceus_gate.slug}/</code>. Save the article first if you changed the slug.
+                    </p>
+                    <p className="text-sm text-neutral-700">
+                        {lynceus_gate.deployed ? 'Gate is deployed for this slug.' : 'Gate is not deployed for this slug.'}
+                    </p>
+                    {!lynceus_gate.safe_slug ? (
+                        <p className="text-sm text-red-700">This slug cannot be used as a gate folder. Use lowercase letters, numbers, and hyphens.</p>
+                    ) : (
+                        <>
+                            <div className="grid gap-1">
+                                <Label htmlFor="gate_zip">Campaign zip</Label>
+                                <Input
+                                    id="gate_zip"
+                                    type="file"
+                                    accept=".zip,application/zip"
+                                    onChange={(e) => gateForm.setData('gate_zip', e.target.files?.[0] ?? null)}
+                                />
+                                <InputError message={gateForm.errors.gate_zip} />
+                            </div>
+                            <Button type="submit" disabled={gateForm.processing || gateForm.data.gate_zip === null}>
+                                Upload and unpack
+                            </Button>
+                        </>
+                    )}
+                </form>
+            ) : null}
         </AdminLayout>
     );
 }

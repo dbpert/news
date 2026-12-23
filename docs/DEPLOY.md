@@ -49,7 +49,21 @@ php artisan route:cache
 php artisan view:cache
 ```
 
-Ensure `storage/` and `bootstrap/cache/` are writable by the PHP user.
+Ensure `storage/`, `bootstrap/cache/`, `lynceus-gate/`, and `public/assets/js/` are writable by the PHP user.
+
+## Lynceus zip-gate (`/articles/{slug}`)
+
+One campaign per article. Unpack that zip into `lynceus-gate/{slug}/` (sibling of `public/`, not inside it). Keep `render_white.php` in the `lynceus-gate/` root. Admin → Edit article can upload the zip and unpack it under that article slug.
+
+Campaign: Front Controller, target **Redirect** (302 as today), white `/article/{slug}` or the full same-site article URL, white render **include**.
+
+```bash
+php artisan news:lynceus-publish-assets
+```
+
+`public/index.php` routes `/articles/{slug}` into `lynceus-gate/{slug}/`. `/article/{slug}` stays public and is never gated.
+
+Nginx / Apache vhost, query string, and checks: [`docs/NGINX.md`](./NGINX.md).
 
 ## 3. Cron — RSS ingest + article retention
 

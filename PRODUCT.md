@@ -33,4 +33,4 @@ Run migrations and `php artisan db:seed` for nav categories, sample RSS feeds (d
 - Admin: `admin@worldframe.news` / `password`
 - Editor: `editor@worldframe.news` / `password`
 
-See `docs/ARCHITECTURE.md`, `docs/FEATURES.md`, `docs/CONTENT_MODEL.md`, `docs/ADS.md`, and `docs/DEPLOY.md` (MySQL production checklist) for technical detail.
+See `docs/ARCHITECTURE.md`, `docs/FEATURES.md`, `docs/CONTENT_MODEL.md`, `docs/ADS.md`, `docs/DEPLOY.md` (MySQL production checklist), and `docs/NGINX.md` (Nginx + Lynceus host) for technical detail.

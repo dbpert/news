@@ -4,7 +4,7 @@
 
 - **Home** — Featured and breaking stories, category navigation, and ad slots (`header_banner`, `home_rail`).
 - **Categories** — Nav categories (World, Politics, Business, Technology, Climate, Culture, Opinion, Video) with ordered listings.
-- **Article** — Headline, dek, HTML body, hero image or video embed, view counts, mid-page and rail advertising.
+- **Article** — Headline, dek, HTML body, hero image or video embed, view counts, Most read (2 stories) and Related rails, mid-page and rail advertising. Public URL `/article/{slug}` is never gated. Campaign URL `/articles/{slug}` goes through `lynceus-gate/{slug}/`.
 - **Search** — Full-text style search over title, dek, and body (model scope).
 - **Video** — Category and embed-friendly heroes for visual reports.
 - **Newsletter** — Email capture with source attribution and confirmation state.
@@ -18,7 +18,7 @@
 ## Admin & editorial (target)
 
 - **Roles** — Admin (full control) and Editor (publish and manage content); Reader is the default public account.
-- **Articles** — Draft, schedule, and publish; feature and breaking flags; SEO fields; hero media.
+- **Articles** — Draft, schedule, and publish; feature and breaking flags; SEO fields; hero media; Most read pool (search by title, add stories; more than 2 rotate with equal weight). Edit can upload a Lynceus campaign zip and unpack it into `lynceus-gate/{slug}/`.
 - **Categories** — Name, slug, nav visibility, sort order.
 - **Ads** — Manage creatives per slot, schedules, weights, and HTML or image payloads; track impressions, clicks, and CTR per creative.
 - **Newsletter** — Subscriber list, confirmation, and unsubscribe tracking.

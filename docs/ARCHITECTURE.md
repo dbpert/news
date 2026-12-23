@@ -16,7 +16,7 @@ Brand assets live in `public/assets/brand/` (masthead PNGs + `worldframe-mark.sv
 
 ## Application modules
 
-- **Editorial** — `Category`, `Article`, `ArticleMedia`; publication workflow via `ArticleStatus` (draft, scheduled, published); scopes such as `published()` and `search()`.
+- **Editorial** — `Category`, `Article`, `ArticleMedia`; publication workflow via `ArticleStatus` (draft, scheduled, published); scopes such as `published()` and `search()`. Article pages pick 2 Most read stories via `App\Support\MostReadSelector` from the editor pool on `article_most_reads`, with equal-weight rotation when the pool is larger than 2.
 - **Accounts** — `User` with roles `admin`, `editor`, and `reader`; editors and admins can access the admin surface when implemented.
 - **Monetization** — `AdCreative` tied to slot keys in `App\Support\AdSlots`; active creatives selected by slot, schedule, and weight.
 - **Audience** — `NewsletterSubscriber` with confirmation and unsubscribe timestamps.
@@ -34,4 +34,5 @@ Brand assets live in `public/assets/brand/` (masthead PNGs + `worldframe-mark.sv
 
 - Add controllers and Inertia pages for home, category, article, and admin CRUD without changing core models.
 - Register middleware for `canAccessAdmin()` on admin route groups.
+- Lynceus: `/articles/{slug}` → middleware `lynceus` + zip in `lynceus-gate/{slug}/`. Hard/include renders campaign white `/article/{slug}`. `/article/{slug}` stays public. Allow uses campaign redirect.
 - Seed realistic content via `Database\Seeders\DatabaseSeeder` and factories under `database/factories`.

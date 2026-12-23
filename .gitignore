@@ -56,3 +56,10 @@ Homestead.yaml
 /*.JPEG
 
 deploy.sh
+
+# Lynceus zip-gate runtime (keep shared renderer + README)
+/lynceus-gate/*
+!/lynceus-gate/README.md
+!/lynceus-gate/render_white.php
+!/lynceus-gate/.htaccess
+/public/assets/js/

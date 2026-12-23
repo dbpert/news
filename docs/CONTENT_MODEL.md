@@ -23,7 +23,7 @@
 | `dek` | string | Standfirst / subhead (max 500) |
 | `body` | longText | HTML fragments (e.g. `<p>` paragraphs) |
 | `status` | `ArticleStatus` | `draft`, `scheduled`, `published` |
-| `published_at` | datetime | Required for public visibility when published |
+| `published_at` | datetime | Public `published()` scope: `published` and (`published_at` null or `<= now()`). Admin stores the editor’s local `datetime-local` using `published_timezone`. Empty date + Published → `now()`. |
 | `is_featured` | boolean | Homepage / hero promotion |
 | `is_breaking` | boolean | Breaking ribbon / urgency |
 | `hero_image_path` | string | Storage path on `public` disk |
@@ -40,9 +40,11 @@
 | `hero_image_url` | string | Remote image URL (RSS; not downloaded) |
 | `title_dedupe_key` | string | Normalized title for same-day soft dedupe |
 
-**Relations:** `belongsTo` Category, User (author), RssFeed; `hasMany` ArticleMedia.
+**Relations:** `belongsTo` Category, User (author), RssFeed; `hasMany` ArticleMedia; `belongsToMany` Article as `mostReadArticles` via `article_most_reads` (`article_id`, `most_read_article_id`).
 
-**Visibility:** `scopePublished()` and `isPubliclyVisible()` require status published, non-null `published_at`, and `published_at <= now()`.
+**Most read rail:** article pages show 2 stories above Related. Editors pick the pool on Edit article. If the pool has more than 2 published stories, two are chosen with equal weight. An empty or short pool is filled from site-wide `views_count`.
+
+**Visibility:** `scopePublished()` and `isPubliclyVisible()` require status published, and `published_at` null or `published_at <= now()`.
 
 **Wire vs editorial:** RSS ingest sets `origin=rss` and attribution fields; admin create/update always forces `origin=editorial` and clears source fields.
 

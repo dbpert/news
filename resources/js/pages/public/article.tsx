@@ -10,6 +10,7 @@ import { type ArticleDetail, type ArticleSummary } from '@/types';
 interface ArticlePageProps {
     article: ArticleDetail;
     related: ArticleSummary[];
+    most_read: ArticleSummary[];
 }
 
 function formatPublishedAt(iso: string | null | undefined): string {
@@ -100,7 +101,7 @@ function ArticleBody({ body }: { body: string }) {
     );
 }
 
-export default function ArticlePage({ article, related }: ArticlePageProps) {
+export default function ArticlePage({ article, related, most_read }: ArticlePageProps) {
     const category = article.category;
     const author = article.author;
     const page_title = article.seo_title ?? article.title;
@@ -177,6 +178,21 @@ export default function ArticlePage({ article, related }: ArticlePageProps) {
 
                 <aside className="space-y-8 lg:sticky lg:top-4 lg:self-start">
                     <AdSlot name="article_rail" />
+                    {most_read.length > 0 && (
+                        <section aria-labelledby="most-read-heading">
+                            <h2 id="most-read-heading" className="wf-headline border-b border-[var(--wf-border-subtle)] pb-2 text-lg">
+                                Most read
+                            </h2>
+                            <ol className="mt-4 space-y-4">
+                                {most_read.map((item, index) => (
+                                    <li key={item.id} className="flex gap-3 border-b border-[var(--wf-border-subtle)] pb-4 last:border-0">
+                                        <span className="wf-meta text-2xl font-light tabular-nums">{index + 1}</span>
+                                        <ArticleCard article={item} size="compact" showDek={false} className="min-w-0 flex-1" />
+                                    </li>
+                                ))}
+                            </ol>
+                        </section>
+                    )}
                     {related.length > 0 && (
                         <section aria-labelledby="related-heading">
                             <h2 id="related-heading" className="wf-headline border-b border-[var(--wf-border-subtle)] pb-2 text-lg">

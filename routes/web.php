@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/section/{slug}', [CategoryController::class, 'show'])->name('sections.show');
 Route::get('/article/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+Route::match(['get', 'head', 'post'], '/articles/{slug}', [ArticleController::class, 'show'])
+    ->middleware('lynceus')
+    ->name('articles.gated');
 Route::get('/search', SearchController::class)->name('search');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:10,1')->name('newsletter.store');
 
@@ -37,6 +40,8 @@ Route::get('/terms', [PageController::class, 'terms'])->name('pages.terms');
 Route::middleware(['auth', 'admin.access'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
 
+    Route::get('articles/search', [AdminArticleController::class, 'search'])->name('articles.search');
+    Route::post('articles/{article}/lynceus-gate', [AdminArticleController::class, 'uploadGate'])->name('articles.lynceus-gate');
     Route::resource('articles', AdminArticleController::class)->except(['show']);
     Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
     Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');

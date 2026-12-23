@@ -7,8 +7,12 @@ use App\Enums\ArticleStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
+use App\Support\LynceusGate;
+use App\Support\LynceusGatePackage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -40,6 +44,23 @@ class ArticleController extends Controller
         ]);
     }
 
+    public function search(Request $request): JsonResponse
+    {
+        $term = $request->string('q')->trim()->toString();
+        $exclude_id = $request->integer('exclude_id');
+
+        $articles = Article::query()
+            ->when($term !== '', fn ($query) => $query->where('title', 'like', '%'.str_replace(['%', '_'], ['\\%', '\\_'], $term).'%'))
+            ->when($exclude_id > 0, fn ($query) => $query->where('id', '!=', $exclude_id))
+            ->latest('id')
+            ->limit(12)
+            ->get(['id', 'title', 'slug', 'status']);
+
+        return response()->json([
+            'articles' => $articles,
+        ]);
+    }
+
     public function create(): Response
     {
         return Inertia::render('admin/articles/form', [
@@ -60,14 +81,37 @@ class ArticleController extends Controller
     public function edit(Article $article): Response
     {
         return Inertia::render('admin/articles/form', [
-            'article' => $article->load(['category:id,name', 'author:id,name']),
+            'article' => $article->load([
+                'category:id,name',
+                'author:id,name',
+                'mostReadArticles:id,title,slug,status',
+            ]),
             'categories' => Category::query()->orderBy('sort_order')->get(['id', 'name']),
+            'lynceus_gate' => [
+                'slug' => $article->slug,
+                'safe_slug' => LynceusGate::isSafeSlug($article->slug),
+                'deployed' => LynceusGatePackage::isDeployed($article->slug),
+            ],
         ]);
+    }
+
+    public function uploadGate(Request $request, Article $article): RedirectResponse
+    {
+        $request->validate([
+            'gate_zip' => ['required', 'file', 'extensions:zip', 'max:'.LynceusGatePackage::MAX_KILOBYTES],
+        ]);
+
+        LynceusGatePackage::deploy($article->slug, $request->file('gate_zip'));
+
+        return redirect()
+            ->route('admin.articles.edit', $article)
+            ->with('success', 'Campaign zip unpacked to lynceus-gate/'.$article->slug.'/.');
     }
 
     public function update(Request $request, Article $article): RedirectResponse
     {
         $article->update($this->validated($request, $article));
+        $this->syncMostRead($request, $article);
 
         return redirect()
             ->route('admin.articles.edit', $article)
@@ -101,6 +145,7 @@ class ArticleController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'status' => ['required', Rule::in(array_column(ArticleStatus::cases(), 'value'))],
             'published_at' => ['nullable', 'date'],
+            'published_timezone' => ['nullable', 'timezone'],
             'is_featured' => ['boolean'],
             'is_breaking' => ['boolean'],
             'hero_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:5120'],
@@ -110,22 +155,24 @@ class ArticleController extends Controller
             'seo_description' => ['nullable', 'string', 'max:500'],
             'remove_hero_image' => ['boolean'],
             'remove_hero_video' => ['boolean'],
+            'most_read_ids' => ['nullable', 'array'],
+            'most_read_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('articles', 'id'),
+                Rule::notIn(array_filter([$article?->id])),
+            ],
         ]);
-
-        $slug = $data['slug'] ?? Str::slug($data['title']);
-        if ($slug === '') {
-            $slug = Str::random(8);
-        }
 
         $payload = [
             'title' => $data['title'],
             'title_dedupe_key' => Article::makeTitleDedupeKey($data['title']),
-            'slug' => $slug,
+            'slug' => $this->uniqueSlug($data['slug'] ?? null, $data['title'], $article?->id),
             'dek' => $data['dek'] ?? null,
             'body' => $data['body'],
             'category_id' => $data['category_id'],
             'status' => $data['status'],
-            'published_at' => $data['published_at'] ?? ($data['status'] === ArticleStatus::Published->value ? now() : null),
+            'published_at' => $this->resolvePublishedAt($data, $request),
             'is_featured' => (bool) ($data['is_featured'] ?? false),
             'is_breaking' => (bool) ($data['is_breaking'] ?? false),
             'hero_video_embed_url' => $this->sanitizeEmbedUrl($data['hero_video_embed_url'] ?? null),
@@ -180,5 +227,67 @@ class ArticleController extends Controller
         }
 
         return $url;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function resolvePublishedAt(array $data, Request $request): mixed
+    {
+        $status = $data['status'];
+        $raw = $data['published_at'] ?? null;
+
+        if (! filled($raw)) {
+            return $status === ArticleStatus::Published->value ? now() : null;
+        }
+
+        $timezone = $data['published_timezone'] ?? $request->input('published_timezone') ?: config('app.timezone');
+
+        try {
+            $published_at = Carbon::parse($raw, $timezone)->utc();
+        } catch (\Throwable) {
+            $published_at = Carbon::parse($raw);
+        }
+
+        // Status Published means the story should be live now; use Scheduled for a future slot.
+        if ($status === ArticleStatus::Published->value && $published_at->greaterThan(now())) {
+            return now();
+        }
+
+        return $published_at;
+    }
+
+    private function syncMostRead(Request $request, Article $article): void
+    {
+        $ids = collect($request->input('most_read_ids', []))
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn (int $id) => $id > 0 && $id !== $article->id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $article->mostReadArticles()->sync($ids);
+    }
+
+    private function uniqueSlug(?string $slug, string $title, ?int $ignore_id = null): string
+    {
+        $base = Str::slug(filled($slug) ? $slug : $title);
+        if ($base === '') {
+            $base = 'article-'.Str::lower(Str::random(8));
+        }
+
+        $candidate = $base;
+        $i = 2;
+        while (
+            Article::query()
+                ->where('slug', $candidate)
+                ->when($ignore_id, fn ($query) => $query->where('id', '!=', $ignore_id))
+                ->exists()
+        ) {
+            $candidate = $base.'-'.$i;
+            $i++;
+        }
+
+        return $candidate;
     }
 }

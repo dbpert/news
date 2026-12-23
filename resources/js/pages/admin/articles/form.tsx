@@ -328,7 +328,7 @@ export default function ArticleForm({ article, categories, lynceus_gate = null }
                     }}
                     className="mt-4 space-y-3 rounded border border-neutral-300 bg-white p-4"
                 >
-                    <h2 className="text-sm font-medium">Lynceus campaign zip</h2>
+                    <h2 className="text-sm font-medium">Campaign zip</h2>
                     <p className="text-xs text-neutral-500">
                         Unpacks into <code>lynceus-gate/{lynceus_gate.slug}/</code>. Save the article first if you changed the slug.
                     </p>

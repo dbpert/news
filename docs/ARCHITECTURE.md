@@ -34,5 +34,5 @@ Brand assets live in `public/assets/brand/` (masthead PNGs + `worldframe-mark.sv
 
 - Add controllers and Inertia pages for home, category, article, and admin CRUD without changing core models.
 - Register middleware for `canAccessAdmin()` on admin route groups.
-- Lynceus: `/articles/{slug}` → middleware `lynceus` + zip in `lynceus-gate/{slug}/`. Hard/include renders campaign white `/article/{slug}`. `/article/{slug}` stays public. Allow uses campaign redirect.
+- Lynceus: `/articles/{slug}` → middleware `lynceus` + zip in `lynceus-gate/{slug}/`. Hard/include renders campaign white `/article/{slug}`, `/articles/{slug}/`, or `/articles/{slug}/index.html`. `/article/{slug}` stays public. Allow uses campaign redirect.
 - Seed realistic content via `Database\Seeders\DatabaseSeeder` and factories under `database/factories`.

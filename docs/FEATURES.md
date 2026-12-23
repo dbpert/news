@@ -4,7 +4,7 @@
 
 - **Home** — Featured and breaking stories, category navigation, and ad slots (`header_banner`, `home_rail`).
 - **Categories** — Nav categories (World, Politics, Business, Technology, Climate, Culture, Opinion, Video) with ordered listings.
-- **Article** — Headline, dek, HTML body, hero image or video embed, view counts, Most read (2 stories) and Related rails, mid-page and rail advertising. Public URL `/article/{slug}` is never gated. Campaign URL `/articles/{slug}` goes through `lynceus-gate/{slug}/`.
+- **Article** — Headline, dek, HTML body, hero image or video embed, view counts, Most read (2 stories) and Related rails, mid-page and rail advertising. Public URL `/article/{slug}` is never gated. Campaign URL `/articles/{slug}` goes through `lynceus-gate/{slug}/`. Include white may be `/article/{slug}`, `/articles/{slug}/`, or `/articles/{slug}/index.html`.
 - **Search** — Full-text style search over title, dek, and body (model scope).
 - **Video** — Category and embed-friendly heroes for visual reports.
 - **Newsletter** — Email capture with source attribution and confirmation state.

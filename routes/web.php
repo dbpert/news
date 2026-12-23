@@ -25,6 +25,10 @@ Route::get('/article/{slug}/index.html', [ArticleController::class, 'show'])
 Route::match(['get', 'head', 'post'], '/articles/{slug}', [ArticleController::class, 'show'])
     ->middleware('lynceus')
     ->name('articles.gated');
+Route::match(['get', 'head', 'post'], '/articles/{slug}/index.html', [ArticleController::class, 'show'])
+    ->middleware('lynceus')
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('articles.gated.html');
 Route::get('/search', SearchController::class)->name('search');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:10,1')->name('newsletter.store');
 

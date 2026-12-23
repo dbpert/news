@@ -13,7 +13,9 @@
 | URL | Куда |
 | --- | --- |
 | `/article/{slug}` | Laravel, публичная статья, без gate |
+| `/article/{slug}/index.html` | Laravel, публичный алиас статьи |
 | `/articles/{slug}` | `public/index.php` → `lynceus-gate/{slug}/` |
+| `/articles/{slug}/index.html` | тот же gate |
 | `/articles/{slug}?clo=verdict_update` | тот же `index.php`, query нельзя терять |
 | `/assets/js/*.js` | сначала файл из `public/assets/js`, иначе `index.php` |
 | `/lynceus-gate/...` | снаружи не открывается |
@@ -41,7 +43,7 @@ worldframe.news/
 
 - Integration: Front Controller
 - Target: Redirect + URL оффера
-- White: `/article/{slug}` или `https://worldframe.news/article/{slug}`
+- White: `/article/{slug}`, `/articles/{slug}/`, `/articles/{slug}/index.html` или полный URL этих path
 - White render: **include**
 
 На ЛК удобнее путь. Полный URL тоже можно: сохраняется только path, gate открывает его на своём host.

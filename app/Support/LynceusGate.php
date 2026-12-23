@@ -37,7 +37,7 @@ final class LynceusGate
 
     public static function slugFromPath(string $path): ?string
     {
-        if (! preg_match('#^/articles/([^/]+)/?$#', $path, $matches)) {
+        if (! preg_match('#^/articles/([^/]+)(?:/index\.html)?/?$#', $path, $matches)) {
             return null;
         }
 
@@ -231,11 +231,47 @@ final class LynceusGate
         }
 
         $path = '/'.ltrim($path, '/');
-        if (! str_starts_with($path, '/article/') || str_contains($path, '..')) {
+        $normalized = self::normalizeWhiteArticlePath($path);
+        if ($normalized === null) {
             return null;
         }
 
-        return $query !== '' ? $path.'?'.$query : $path;
+        return $query !== '' ? $normalized.'?'.$query : $normalized;
+    }
+
+    public static function articleSlugFromWhitePath(string $target): ?string
+    {
+        $local = self::localWhitePath($target);
+        if ($local === null) {
+            return null;
+        }
+
+        $path = (string) (parse_url($local, PHP_URL_PATH) ?: '');
+        if (! preg_match('#^/articles?/([a-z0-9]+(?:-[a-z0-9]+)*)(?:/index\.html)?$#', $path, $matches)) {
+            return null;
+        }
+
+        return $matches[1];
+    }
+
+    public static function normalizeWhiteArticlePath(string $path): ?string
+    {
+        $path = '/'.ltrim($path, '/');
+        if ($path !== '/' && str_ends_with($path, '/')) {
+            $path = rtrim($path, '/');
+        }
+
+        if (str_contains($path, '..')) {
+            return null;
+        }
+
+        if (! preg_match('#^/articles?/([a-z0-9]+(?:-[a-z0-9]+)*)(/index\.html)?$#', $path, $matches)) {
+            return null;
+        }
+
+        $prefix = str_starts_with($path, '/articles/') ? '/articles/' : '/article/';
+
+        return $prefix.$matches[1].($matches[2] ?? '');
     }
 
     private static function fail(int $status, string $message): never

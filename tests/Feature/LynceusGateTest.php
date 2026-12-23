@@ -28,6 +28,10 @@ class LynceusGateTest extends TestCase
         $this->get('/article/'.$article->slug)
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('public/article', false));
+
+        $this->get('/article/'.$article->slug.'/index.html')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('public/article', false));
     }
 
     public function test_gated_articles_route_requires_campaign_gate_folder(): void
@@ -35,6 +39,7 @@ class LynceusGateTest extends TestCase
         config(['lynceus.gate_path' => storage_path('framework/testing/missing-lynceus-gate')]);
 
         $this->get('/articles/any-story')->assertStatus(503);
+        $this->get('/articles/any-story/index.html')->assertStatus(503);
     }
 
     public function test_unsafe_gated_slug_is_rejected(): void
@@ -42,14 +47,19 @@ class LynceusGateTest extends TestCase
         $this->get('/articles/Not_Safe')->assertStatus(404);
     }
 
-    public function test_white_path_normalizer_accepts_public_article_only(): void
+    public function test_white_path_normalizer_accepts_news_article_paths(): void
     {
         $this->assertSame('/article/open-story', LynceusGate::localWhitePath('/article/open-story'));
         $this->assertSame('/article/open-story', LynceusGate::localWhitePath('https://worldframe.news/article/open-story'));
         $this->assertSame('/article/open-story', LynceusGate::localWhitePath('https://evil.example/article/open-story'));
-        $this->assertNull(LynceusGate::localWhitePath('/articles/open-story'));
+        $this->assertSame('/articles/open-story', LynceusGate::localWhitePath('/articles/open-story/'));
+        $this->assertSame('/articles/open-story/index.html', LynceusGate::localWhitePath('/articles/open-story/index.html'));
+        $this->assertSame('/articles/open-story', LynceusGate::localWhitePath('https://worldframe.news/articles/open-story/'));
+        $this->assertSame('open-story', LynceusGate::articleSlugFromWhitePath('/articles/open-story/index.html'));
+        $this->assertNull(LynceusGate::localWhitePath('/articles/open-story/extra'));
         $this->assertTrue(LynceusGate::isSafeSlug('open-story'));
         $this->assertFalse(LynceusGate::isSafeSlug('../etc'));
+        $this->assertSame('open-story', LynceusGate::slugFromPath('/articles/open-story/index.html'));
     }
 
     public function test_white_render_bootstrap_keeps_laravel_facades_available(): void
